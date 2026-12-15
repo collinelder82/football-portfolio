@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" role="img" aria-label="Illustrated football pitch with tactical markers">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#152b40"/><stop offset="1" stop-color="#081827"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#276c67"/><stop offset="1" stop-color="#174842"/></linearGradient>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a4d4d8" stroke-opacity=".1"/></pattern>
+ <pattern id="seat" width="9" height="7" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="5" height="3" rx="1" fill="#648096" opacity=".55"/></pattern>
+</defs>
+<rect width="720" height="470" rx="18" fill="url(#bg)"/><rect width="720" height="470" rx="18" fill="url(#grid)"/>
+<g transform="translate(360 237) rotate(-12) translate(-360 -237)">
+ <rect x="56" y="55" width="608" height="360" rx="42" fill="#233c50" stroke="#597488" stroke-width="2"/>
+ <rect x="66" y="65" width="588" height="340" rx="36" fill="url(#seat)"/>
+ <rect x="89" y="87" width="542" height="296" rx="22" fill="#0d2635" stroke="#597488" stroke-width="2"/>
+ <rect x="106" y="103" width="508" height="264" rx="5" fill="url(#grass)"/>
+ <g fill="#64ab93" opacity=".15"><path d="M106 103h51v264h-51zM208 103h51v264h-51zM310 103h51v264h-51zM412 103h51v264h-51zM514 103h51v264h-51z"/></g>
+ <g fill="none" stroke="#d6ede0" stroke-opacity=".85" stroke-width="2">
+ <rect x="121" y="117" width="478" height="236"/><path d="M360 117v236M121 170h62v130h-62M599 170h-62v130h62M121 203h22v64h-22M599 203h-22v64h22"/><ellipse cx="360" cy="235" rx="35" ry="35"/>
+ <path d="M183 207q42 28 0 56M537 207q-42 28 0 56"/>
+ </g>
+ <g fill="#f0e0a2"><circle cx="360" cy="235" r="3"/><circle cx="168" cy="235" r="3"/><circle cx="552" cy="235" r="3"/></g>
+ <g fill="none" stroke="#ffcb6b" stroke-width="2.5" stroke-dasharray="6 5"><path d="M268 182Q320 145 384 191T490 245"/><path d="M300 286Q359 270 408 303"/></g>
+ <g fill="#f3c471" stroke="#102a35" stroke-width="3"><circle cx="268" cy="182" r="8"/><circle cx="384" cy="191" r="8"/><circle cx="490" cy="245" r="8"/><circle cx="300" cy="286" r="8"/><circle cx="408" cy="303" r="8"/></g>
+ <g fill="#8ed5e0" stroke="#102a35" stroke-width="3"><circle cx="223" cy="230" r="8"/><circle cx="334" cy="247" r="8"/><circle cx="452" cy="167" r="8"/><circle cx="458" cy="286" r="8"/></g>
+</g>
+<g fill="#a9c7d2" font-family="Arial,sans-serif" font-size="11" letter-spacing="2"><text x="24" y="32">TACTICAL STUDY</text><text x="24" y="445">PITCH / 01</text></g>
+<g stroke="#f3c471" stroke-width="2"><path d="M664 436h30m-15-15v30"/></g>
+</svg>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Detective | Football Notebook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1817;color:#ecf4eb;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}a{color:#c6f575;text-underline-offset:4px}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d4ff83;outline-offset:3px}.shell{max-width:1040px;margin:auto;padding:0 24px}.bar{border-bottom:1px solid #29413a;background:#10221e}.bar .shell{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}.brand{font-weight:800;letter-spacing:.12em;font-size:.85rem;color:#c6f575}.bar nav{display:flex;gap:16px;flex-wrap:wrap}.bar a{text-decoration:none;font-size:.95rem}.heading{padding:38px 0 20px}.eyebrow{font-size:.78rem;letter-spacing:.17em;font-weight:800;color:#c6f575;text-transform:uppercase;margin:0 0 8px}h1{font-size:clamp(2.6rem,7vw,4.8rem);letter-spacing:-.065em;line-height:1;margin:0 0 14px}h2,h3{line-height:1.2;margin-top:0}.heading p:last-child,.sub{color:#b4c9be}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.stat,.panel{background:#152a24;border:1px solid #30493e;border-radius:16px}.stat{padding:14px 17px}.stat span{display:block;color:#a9c1b4;font-size:.84rem}.stat strong{font-size:1.5rem;letter-spacing:-.04em}.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}.panel{padding:clamp(18px,3vw,28px)}.play{background:radial-gradient(ellipse at 95% 0%,#264e38 0%,#152a24 52%);min-height:340px}.pitch-icon{width:54px;height:54px;color:#c6f575;margin-bottom:18px}.play h2{font-size:clamp(1.7rem,3.5vw,2.65rem);letter-spacing:-.045em;margin:8px 0 10px}.choices,.tools{display:flex;gap:10px;flex-wrap:wrap}.choices{margin-top:23px}.choice,.tool{border:1px solid #4a6858;border-radius:9px;background:#203b30;color:#eff9ef;font-weight:700;padding:10px 16px}.choice.primary{background:#c6f575;color:#132519;border-color:#c6f575}.choice:hover,.tool:hover{filter:brightness(1.15)}.tool{font-size:.9rem;padding:7px 12px;background:transparent}.tool:disabled{opacity:.45;cursor:default}.tools{margin-top:16px}.progress{height:6px;background:#314a3e;border-radius:6px;overflow:hidden;margin:12px 0 20px}.progress div{height:100%;background:#c6f575;width:0;transition:width .2s}.history{list-style:none;padding:0;margin:0;max-height:390px;overflow:auto}.history li{display:flex;align-items:start;justify-content:space-between;gap:8px;border-bottom:1px solid #30493e;padding:9px 0;font-size:.94rem}.history .empty{color:#a9c1b4}.answer-badge{font-size:.75rem;background:#294538;padding:3px 7px;border-radius:14px;white-space:nowrap;color:#d5f4d5}.notes{margin:20px 0;color:#b4c9be;font-size:.94rem}.roster{margin:18px 0 40px}.roster summary{cursor:pointer;font-weight:700}.roster input{width:100%;padding:9px 12px;border:1px solid #496457;background:#0b1817;color:white;border-radius:8px;margin:14px 0}.roster ul{columns:2;padding-left:20px}.roster li{break-inside:avoid;margin-bottom:5px}.foot{padding:20px 0 32px;border-top:1px solid #29413a;color:#a9c1b4;font-size:.9rem}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.shell{padding:0 16px}.stat{padding:10px}.stat strong{font-size:1.2rem}.roster ul{columns:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="bar"><div class="shell"><span class="brand">FOOTBALL NOTEBOOK</span><nav aria-label="Game navigation"><a href="scratch.html">Tactics notebook</a><a href="index.html">Portfolio</a></nav></div></header>
+<main class="shell"><section class="heading"><p class="eyebrow">Interactive game</p><h1>Player Detective</h1><p>Think of a footballer from the roster. The detective will ask up to 20 questions to find them.</p></section>
+<div class="stats" aria-label="Round statistics"><div class="stat"><span>Questions asked</span><strong><span id="count" style="display:inline;color:inherit">0</span> / 20</strong></div><div class="stat"><span>Possible players</span><strong id="remaining">0</strong></div><div class="stat"><span>Wins / rounds</span><strong id="wins">0 / 0</strong></div></div>
+<div class="layout"><section class="panel play">
+<svg class="pitch-icon" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="54" height="44" rx="5"/><path d="M30 8v44M3 20h9v20H3m54-20h-9v20h9"/><circle cx="30" cy="30" r="8"/></svg>
+<p class="eyebrow" id="question-label">QUESTION 1</p><div aria-live="polite" aria-atomic="true"><h2 id="prompt"></h2><p class="sub" id="explain"></p></div>
+<div class="choices" id="choices"></div>
+<div class="tools"><button class="tool" id="undo" type="button">Undo answer</button><button class="tool" id="reset" type="button">New round</button><button class="tool" id="giveup" type="button">Give up</button></div>
+</section><aside class="panel"><h3>Case notes</h3><div class="progress" aria-hidden="true"><div id="progress"></div></div><ul id="answers" class="history"></ul></aside></div>
+<p class="notes">The detective uses a local player database and selects questions that split the remaining candidates. Choose “Don't know” to skip a question. Club questions include senior first-team appearances and loans.</p>
+<details class="panel roster" id="roster"><summary>View the player roster</summary><label for="search">Search by player or country</label><input id="search" type="search" placeholder="Search roster"><ul id="roster-list"></ul></details></main>
+<footer class="foot"><div class="shell">Player Detective · Built for the web development project</div></footer>
+<script>
+/* Curated football history. Clubs include senior first-team spells and loans. */
+const rawPlayers = [
+["Lionel Messi","Argentina","Forward",1987,"Barcelona PSG Inter Miami","W"],
+["Cristiano Ronaldo","Portugal","Forward",1985,"Sporting CP Manchester United Real Madrid Juventus Al Nassr",""],
+["Pelé","Brazil","Forward",1940,"Santos New York Cosmos","W"],
+["Diego Maradona","Argentina","Midfielder",1960,"Argentinos Juniors Boca Juniors Barcelona Napoli","W"],
+["Ronaldo Nazário","Brazil","Forward",1976,"Cruzeiro PSV Barcelona Inter Milan Real Madrid AC Milan Corinthians","W"],
+["Ronaldinho","Brazil","Forward",1980,"Grêmio PSG Barcelona AC Milan Flamengo Atlético Mineiro","W"],
+["Neymar","Brazil","Forward",1992,"Santos Barcelona PSG Al Hilal",""],
+["Kylian Mbappé","France","Forward",1998,"Monaco PSG Real Madrid","W"],
+["Zinedine Zidane","France","Midfielder",1972,"Cannes Bordeaux Juventus Real Madrid","W"],
+["Thierry Henry","France","Forward",1977,"Monaco Juventus Arsenal Barcelona New York Red Bulls","W"],
+["Karim Benzema","France","Forward",1987,"Lyon Real Madrid Al Ittihad",""],
+["Antoine Griezmann","France","Forward",1991,"Real Sociedad Atlético Madrid Barcelona","W"],
+["Olivier Giroud","France","Forward",1986,"Montpellier Arsenal Chelsea AC Milan Los Angeles FC","W"],
+["Luka Modrić","Croatia","Midfielder",1985,"Dinamo Zagreb Tottenham Real Madrid",""],
+["Andrés Iniesta","Spain","Midfielder",1984,"Barcelona Vissel Kobe","W"],
+["Xavi Hernández","Spain","Midfielder",1980,"Barcelona Al Sadd","W"],
+["Sergio Busquets","Spain","Midfielder",1988,"Barcelona Inter Miami","W"],
+["Sergio Ramos","Spain","Defender",1986,"Sevilla Real Madrid PSG","W"],
+["Iker Casillas","Spain","Goalkeeper",1981,"Real Madrid Porto","W"],
+["Manuel Neuer","Germany","Goalkeeper",1986,"Schalke Bayern Munich","W"],
+["Thomas Müller","Germany","Forward",1989,"Bayern Munich","W"],
+["Miroslav Klose","Germany","Forward",1978,"Kaiserslautern Werder Bremen Bayern Munich Lazio","W"],
+["Toni Kroos","Germany","Midfielder",1990,"Bayern Munich Bayer Leverkusen Real Madrid","W"],
+["Jamal Musiala","Germany","Midfielder",2003,"Bayern Munich",""],
+["Erling Haaland","Norway","Forward",2000,"Molde Salzburg Borussia Dortmund Manchester City",""],
+["Martin Ødegaard","Norway","Midfielder",1998,"Real Madrid Arsenal Real Sociedad",""],
+["Mohamed Salah","Egypt","Forward",1992,"Basel Chelsea Fiorentina Roma Liverpool",""],
+["Sadio Mané","Senegal","Forward",1992,"Salzburg Southampton Liverpool Bayern Munich Al Nassr",""],
+["Didier Drogba","Ivory Coast","Forward",1978,"Marseille Chelsea Galatasaray Montreal Impact",""],
+["Samuel Eto'o","Cameroon","Forward",1981,"Mallorca Barcelona Inter Milan Chelsea Everton",""],
+["George Weah","Liberia","Forward",1966,"Monaco PSG AC Milan Chelsea",""],
+["Riyad Mahrez","Algeria","Forward",1991,"Leicester City Manchester City Al Ahli",""],
+["Son Heung-min","South Korea","Forward",1992,"Hamburg Bayer Leverkusen Tottenham",""],
+["Park Ji-sung","South Korea","Midfielder",1981,"PSV Manchester United Queens Park Rangers",""],
+["Keisuke Honda","Japan","Midfielder",1986,"CSKA Moscow AC Milan",""],
+["Hidetoshi Nakata","Japan","Midfielder",1977,"Perugia Roma Parma Bolton Wanderers",""],
+["Tim Howard","United States","Goalkeeper",1979,"MetroStars Manchester United Everton Colorado Rapids",""],
+["Christian Pulisic","United States","Forward",1998,"Borussia Dortmund Chelsea AC Milan",""],
+["Clint Dempsey","United States","Forward",1983,"New England Revolution Fulham Tottenham Seattle Sounders",""],
+["Landon Donovan","United States","Forward",1982,"Bayer Leverkusen LA Galaxy Everton",""],
+["Luis Suárez","Uruguay","Forward",1987,"Ajax Liverpool Barcelona Atlético Madrid Inter Miami",""],
+["Edinson Cavani","Uruguay","Forward",1987,"Palermo Napoli PSG Manchester United Boca Juniors",""],
+["Alexis Sánchez","Chile","Forward",1988,"Udinese Barcelona Arsenal Manchester United Inter Milan",""],
+["Arturo Vidal","Chile","Midfielder",1987,"Bayer Leverkusen Juventus Bayern Munich Barcelona Inter Milan",""],
+["James Rodríguez","Colombia","Midfielder",1991,"Porto Monaco Real Madrid Bayern Munich Everton",""],
+["Radamel Falcao","Colombia","Forward",1986,"River Plate Porto Atlético Madrid Monaco Manchester United Chelsea Galatasaray",""],
+["Robert Lewandowski","Poland","Forward",1988,"Lech Poznań Borussia Dortmund Bayern Munich Barcelona",""],
+["Zlatan Ibrahimović","Sweden","Forward",1981,"Ajax Juventus Inter Milan Barcelona PSG Manchester United AC Milan",""],
+["David Beckham","England","Midfielder",1975,"Manchester United Real Madrid LA Galaxy AC Milan PSG",""],
+["Wayne Rooney","England","Forward",1985,"Everton Manchester United DC United",""],
+["Harry Kane","England","Forward",1993,"Tottenham Bayern Munich Norwich City Leicester City",""],
+["Jude Bellingham","England","Midfielder",2003,"Birmingham City Borussia Dortmund Real Madrid",""],
+["Steven Gerrard","England","Midfielder",1980,"Liverpool LA Galaxy",""],
+["Frank Lampard","England","Midfielder",1978,"West Ham United Chelsea Manchester City New York City FC",""],
+["John Terry","England","Defender",1980,"Chelsea Aston Villa Nottingham Forest",""],
+["Virgil van Dijk","Netherlands","Defender",1991,"Groningen Celtic Southampton Liverpool",""],
+["Clarence Seedorf","Netherlands","Midfielder",1976,"Ajax Sampdoria Real Madrid Inter Milan AC Milan",""],
+["Robin van Persie","Netherlands","Forward",1983,"Feyenoord Arsenal Manchester United Fenerbahçe",""],
+["Paolo Maldini","Italy","Defender",1968,"AC Milan",""],
+["Gianluigi Buffon","Italy","Goalkeeper",1978,"Parma Juventus PSG","W"],
+["Andrea Pirlo","Italy","Midfielder",1979,"Brescia Inter Milan AC Milan Juventus New York City FC","W"],
+["Giorgio Chiellini","Italy","Defender",1984,"Fiorentina Juventus Los Angeles FC",""],
+["Cafu","Brazil","Defender",1970,"São Paulo Zaragoza Roma AC Milan","W"],
+["Roberto Carlos","Brazil","Defender",1973,"Palmeiras Inter Milan Real Madrid Fenerbahçe","W"],
+["Alisson Becker","Brazil","Goalkeeper",1992,"Internacional Roma Liverpool",""],
+["Emiliano Martínez","Argentina","Goalkeeper",1992,"Arsenal Reading Aston Villa","W"],
+["Ángel Di María","Argentina","Forward",1988,"Rosario Central Benfica Real Madrid Manchester United PSG Juventus","W"],
+["Javier Mascherano","Argentina","Midfielder",1984,"River Plate Liverpool Barcelona Hebei China Fortune",""]
+];
+const nationsByRegion = {
+  Europe:["Portugal","France","Croatia","Spain","Germany","Norway","England","Netherlands","Italy","Poland","Sweden"],
+  "South America":["Argentina","Brazil","Uruguay","Chile","Colombia"],
+  Africa:["Egypt","Senegal","Ivory Coast","Cameroon","Liberia","Algeria"],
+  Asia:["South Korea","Japan"],
+  "North America":["United States"]
+};
+const players = rawPlayers.map(function(row, index) {
+  return {id:index, name:row[0], nation:row[1], role:row[2], year:row[3],
+    clubs:row[4].split("|"), worldCup:row[5]==="W",
+    region:Object.keys(nationsByRegion).find(function(region){return nationsByRegion[region].includes(row[1]);})};
+});
+/* Club names contain spaces, so match against a fixed vocabulary, longest first. */
+const clubs = ["Brescia","Sampdoria","Palermo","Molde","Inter Miami","Sporting CP","Manchester United","Real Madrid","Juventus","Al Nassr","Santos","New York Cosmos","Argentinos Juniors","Boca Juniors","Barcelona","Napoli","Cruzeiro","PSV","Inter Milan","AC Milan","Corinthians","Grêmio","PSG","Flamengo","Atlético Mineiro","Al Hilal","Monaco","Cannes","Bordeaux","Arsenal","Lyon","Al Ittihad","Real Sociedad","Atlético Madrid","Montpellier","Chelsea","New York Red Bulls","Dinamo Zagreb","Tottenham","Vissel Kobe","Al Sadd","Sevilla","Porto","Schalke","Bayern Munich","Kaiserslautern","Werder Bremen","Lazio","Bayer Leverkusen","Salzburg","Borussia Dortmund","Manchester City","Basel","Fiorentina","Roma","Southampton","Liverpool","Marseille","Galatasaray","Montreal Impact","Mallorca","Everton","Leicester City","Al Ahli","Hamburg","Queens Park Rangers","CSKA Moscow","Perugia","Parma","Bolton Wanderers","MetroStars","Colorado Rapids","LA Galaxy","New England Revolution","Fulham","Seattle Sounders","Ajax","Palmeiras","Udinese","River Plate","Fenerbahçe","Birmingham City","West Ham United","New York City FC","Aston Villa","Norwich City","Nottingham Forest","Groningen","Celtic","Feyenoord","Los Angeles FC","São Paulo","Zaragoza","Internacional","Reading","Rosario Central","Benfica","Hebei China Fortune","Lech Poznań","DC United","Valladolid","Montreal Impact"];
+const clubVocabulary = Array.from(new Set(clubs)).sort(function(a,b){return b.length-a.length;});
+players.forEach(function(p){
+  let rest = rawPlayers[p.id][4], found=[];
+  while(rest.length) {
+    const club=clubVocabulary.find(function(c){return rest===c || rest.startsWith(c+" ");});
+    if(!club) throw new Error("Unknown club in "+p.name+": "+rest);
+    found.push(club); rest=rest.slice(club.length).trim();
+  }
+  p.clubs=found;
+});
+function buildQuestions(){
+  const q=[];
+  ["Forward","Midfielder","Defender","Goalkeeper"].forEach(function(role){
+    q.push({id:"role:"+role, text:"Is the player primarily a "+role.toLowerCase()+"?", test:function(p){return p.role===role;}});
+  });
+  Object.keys(nationsByRegion).forEach(function(region){
+    q.push({id:"region:"+region,text:"Is the player from "+region+"?",test:function(p){return p.region===region;}});
+  });
+  Array.from(new Set(players.map(function(p){return p.nation;}))).forEach(function(nation){
+    q.push({id:"nation:"+nation,text:"Is the player from "+nation+"?",test:function(p){return p.nation===nation;}});
+  });
+  [1970,1980,1990,2000].forEach(function(year){
+    q.push({id:"year:"+year,text:"Was the player born before "+year+"?",test:function(p){return p.year<year;}});
+  });
+  q.push({id:"worldcup",text:"Did the player win a men's senior World Cup as a squad member?",test:function(p){return p.worldCup;}});
+  Array.from(new Set(players.flatMap(function(p){return p.clubs;}))).forEach(function(club){
+    q.push({id:"club:"+club,text:"Did the player play a senior first-team match for "+club+"?",test:function(p){return p.clubs.includes(club);}});
+  });
+  return q;
+}
+const questions=buildQuestions();
+function chooseQuestion(pool,asked){
+  let best=null, bestScore=-1;
+  questions.forEach(function(q){
+    if(asked.has(q.id)) return;
+    const yes=pool.filter(q.test).length;
+    if(yes===0 || yes===pool.length) return;
+    const fraction=yes/pool.length;
+    const score=1-Math.abs(0.5-fraction)*2;
+    if(score>bestScore){bestScore=score;best=q;}
+  });
+  return best;
+}
+function startRound(){
+  return {pool:players.slice(),asked:new Set(),skipped:new Set(),history:[],guesses:0,current:null,mode:"question"};
+}
+function advanceRound(state){
+  if(state.pool.length===0 || state.guesses>=3){state.mode="end";state.current=null;return;}
+  if(state.pool.length===1 || state.history.length>=20){
+    state.mode="guess";state.current=state.pool[0];return;
+  }
+  const q=chooseQuestion(state.pool,state.asked);
+  if(!q){state.mode="guess";state.current=state.pool[0];return;}
+  state.mode="question";state.current=q;
+}
+function answerQuestion(state,answer){
+  if(state.mode!=="question") return;
+  const q=state.current;
+  state.asked.add(q.id);
+  state.history.push({text:q.text,answer:answer});
+  if(answer==="Unknown") state.skipped.add(q.id);
+  else state.pool=state.pool.filter(function(p){return q.test(p)===(answer==="Yes");});
+  advanceRound(state);
+}
+function answerGuess(state,correct){
+  if(state.mode!=="guess") return;
+  state.guesses++;
+  if(correct){state.mode="won";return;}
+  const rejected=state.current.id;
+  state.pool=state.pool.filter(function(p){return p.id!==rejected;});
+  advanceRound(state);
+}
+const $=function(id){return document.getElementById(id);};
+let round=startRound(), undoStack=[], scored=false;
+let stats={played:0,wins:0};
+try {const saved=JSON.parse(localStorage.getItem("playerDetectiveStats")); if(saved && Number.isInteger(saved.played) && Number.isInteger(saved.wins) && saved.wins>=0 && saved.played>=saved.wins) stats=saved;} catch(e){}
+function saveStats(){try{localStorage.setItem("playerDetectiveStats",JSON.stringify(stats));}catch(e){}}
+function snapshot(){
+  return {pool:round.pool.slice(),asked:new Set(round.asked),skipped:new Set(round.skipped),
+    history:round.history.slice(),guesses:round.guesses,current:round.current,mode:round.mode};
+}
+function finishScore(won){
+  if(scored) return;
+  scored=true;stats.played++;if(won)stats.wins++;saveStats();
+}
+function render(){
+  $("count").textContent=String(round.history.length);
+  $("remaining").textContent=String(round.pool.length);
+  $("wins").textContent=stats.wins+" / "+stats.played;
+  $("progress").style.width=(round.history.length/20*100)+"%";
+  $("undo").disabled=undoStack.length===0 || scored;
+  $("answers").replaceChildren();
+  $("question-label").textContent=round.mode==="question" ? "QUESTION "+(round.history.length+1) : round.mode==="guess" ? "PLAYER GUESS" : "ROUND COMPLETE";
+  const buttons=$("choices");
+  buttons.replaceChildren();
+  function addButton(label,fn,kind){
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.className=kind||"choice";
+    b.addEventListener("click",fn);buttons.appendChild(b);
+  }
+  if(round.mode==="question"){
+    $("prompt").textContent=round.current.text;
+    $("explain").textContent="Answer based on the player you have in mind.";
+    ["Yes","No","Unknown"].forEach(function(a){
+      addButton(a==="Unknown"?"Don't know":a,function(){undoStack.push(snapshot());answerQuestion(round,a);render();},a==="Yes"?"choice primary":"choice");
+    });
+  } else if(round.mode==="guess"){
+    $("prompt").textContent="Is it "+round.current.name+"?";
+    $("explain").textContent="Guess "+(round.guesses+1)+" of 3. The detective is ready to name a player.";
+    addButton("Correct",function(){undoStack.push(snapshot());answerGuess(round,true);finishScore(true);render();},"choice primary");
+    addButton("Wrong guess",function(){undoStack.push(snapshot());answerGuess(round,false);if(round.mode==="end")finishScore(false);render();},"choice");
+  } else if(round.mode==="won"){
+    $("prompt").textContent="Case closed!";
+    $("explain").textContent="The detective found your player in "+round.history.length+" questions.";
+    addButton("Play again",reset,"choice primary");
+  } else {
+    $("prompt").textContent=round.pool.length===0?"No matches left":"The detective is out of guesses";
+    $("explain").textContent=round.pool.length===0?"Your answers may describe someone outside this roster.":"Try another round with a player from the roster.";
+    addButton("Play again",reset,"choice primary");
+  }
+  if(!round.history.length){
+    const li=document.createElement("li");li.className="empty";li.textContent="Your answers will appear here."; $("answers").appendChild(li);
+  } else {
+    round.history.forEach(function(h){
+      const li=document.createElement("li"), a=document.createElement("span"), q=document.createElement("span");
+      q.textContent=h.text;a.className="answer-badge";a.textContent=h.answer;li.append(q,a);$("answers").appendChild(li);
+    });
+  }
+  $("giveup").disabled=scored;
+}
+function reset(){round=startRound();undoStack=[];scored=false;advanceRound(round);render();}
+$("reset").addEventListener("click",reset);
+$("undo").addEventListener("click",function(){if(!undoStack.length || scored)return;round=undoStack.pop();render();});
+$("giveup").addEventListener("click",function(){
+  if(scored)return;round.mode="end";round.current=null;finishScore(false);render();$("roster").open=true;
+});
+function showRoster(){
+  const filter=$("search").value.toLowerCase().trim(), list=$("roster-list");list.replaceChildren();
+  players.filter(function(p){return (p.name+" "+p.nation).toLowerCase().includes(filter);}).sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(p){
+    const li=document.createElement("li");li.textContent=p.name+" · "+p.nation;list.appendChild(li);
+  });
+  if(!list.children.length){const li=document.createElement("li");li.textContent="No players found.";list.appendChild(li);}
+}
+$("search").addEventListener("input",showRoster);
+showRoster();reset();
+</script></body></html>
